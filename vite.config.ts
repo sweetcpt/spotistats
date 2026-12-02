@@ -14,10 +14,10 @@ import tailwindcss from "@tailwindcss/vite";
 import solid from "@solidjs/vite-plugin";
 import { Option, Schema } from "effect";
 import { defineConfig, type Plugin } from "vite";
+import { instanceSpotifyClientId } from "./src/lib/instance";
 
-// The Cloudflare build does not always have this set, but it is public.
-if (!process.env?.VITE_SPOTIFY_CLIENT_ID)
-  process.env.VITE_SPOTIFY_CLIENT_ID = "1107a25b98c041bb90c9063553e5f1a8";
+// Both the browser and Worker must use the same personal Spotify application.
+process.env.VITE_SPOTIFY_CLIENT_ID = instanceSpotifyClientId;
 
 /**
  * Where the Solid plugin looks for a client manifest it can bake into the

@@ -2,6 +2,7 @@ import { Effect, Option, Schedule, Schema } from "effect";
 import { untrack } from "solid-js";
 
 import { errorMessage } from "~/lib/errors";
+import { instanceSpotifyClientId } from "~/lib/instance";
 
 import { authStore, setAuthStore } from "./storage";
 
@@ -14,7 +15,7 @@ import { authStore, setAuthStore } from "./storage";
  * boundary awaits.
  */
 
-export const spotifyClientId = import.meta.env.VITE_SPOTIFY_CLIENT_ID;
+export const spotifyClientId = instanceSpotifyClientId;
 
 export const spotifyScopes = [
   "user-library-read",

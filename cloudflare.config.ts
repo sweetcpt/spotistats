@@ -1,4 +1,5 @@
 import { bindings, defineConfig, triggers } from "cf/config";
+import { instanceSpotifyClientId } from "./src/lib/instance";
 
 export default defineConfig(({ isPreview }) => ({
   accountId: "c4f87d7982b0647922d4218e021a30c1",
@@ -29,7 +30,7 @@ export default defineConfig(({ isPreview }) => ({
           }),
         ],
     env: {
-      VITE_SPOTIFY_CLIENT_ID: bindings.text("8f285900150b4a9ea9557f9507f49112"),
+      VITE_SPOTIFY_CLIENT_ID: bindings.text(instanceSpotifyClientId),
       VITE_SITE_URL: bindings.text("https://spotistats.kainan214.workers.dev"),
       VITE_POSTHOG_KEY: bindings.text(""),
       SPOTIFY_TOKEN_ENCRYPTION_KEY: bindings.secret(),

@@ -14,6 +14,12 @@ it("keeps regular sign-in read-only and requests private playlist scope only on 
   expect(authStore()).toMatchObject({ status: "authenticating", returnTo: "/discover" });
 });
 
+it("uses the personal Spotify application and the exact public origin for sign-in", async () => {
+  const login = new URL(await createLoginUrl("https://spotistats.kainan214.workers.dev"));
+  expect(login.searchParams.get("client_id")).toBe("8f285900150b4a9ea9557f9507f49112");
+  expect(login.searchParams.get("redirect_uri")).toBe("https://spotistats.kainan214.workers.dev");
+});
+
 it("records actual granted scopes and returns to discovery after a validated callback", async () => {
   const replace = vi.fn();
   vi.stubGlobal("window", { location: { search: "?code=code&state=state", pathname: "/", origin: "https://example.com", replace } });
