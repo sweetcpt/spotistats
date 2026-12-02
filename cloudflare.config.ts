@@ -1,5 +1,5 @@
 import { bindings, defineConfig, triggers } from "cf/config";
-import { instanceSpotifyClientId } from "./src/lib/instance";
+import { instanceSpotifyClientId } from "./src/lib/instance.ts";
 
 export default defineConfig(({ isPreview }) => ({
   accountId: "c4f87d7982b0647922d4218e021a30c1",
