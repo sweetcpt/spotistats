@@ -136,7 +136,7 @@ describe("private playlist writes", () => {
     await expect(saveDiscoveryPlaylist(draft(), () => {})).rejects.toThrow();
     const persisted = readDiscoveryDraft()!;
     expect(persisted.stage).toBe("creating");
-    await expect(saveDiscoveryPlaylist(persisted, () => {})).rejects.toThrow("may have created");
+    await expect(saveDiscoveryPlaylist(persisted, () => {})).rejects.toThrow("可能已经创建了播放列表");
     expect(fetch.mock.calls.filter(([input]) => input.endsWith("/playlists"))).toHaveLength(1);
   });
 
@@ -171,7 +171,7 @@ describe("private playlist writes", () => {
   it("refuses to save another account's draft", async () => {
     const fetch = vi.fn(async () => Response.json({ ...profile, id: "other" }));
     vi.stubGlobal("fetch", fetch);
-    await expect(saveDiscoveryPlaylist(draft(), () => {})).rejects.toThrow("different Spotify account");
+    await expect(saveDiscoveryPlaylist(draft(), () => {})).rejects.toThrow("另一个 Spotify 账号");
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
