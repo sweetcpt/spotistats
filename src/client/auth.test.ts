@@ -1,9 +1,16 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { consumeSpotifyCallback, createLoginUrl, loginError } from "./auth";
+import { consumeSpotifyCallback, createLoginUrl, hasSpotifyCallbackQuery, loginError } from "./auth";
 import { authStore, setAuthStore } from "./storage";
 
 afterEach(() => vi.unstubAllGlobals());
+
+it("detects OAuth callback queries consistently without requiring window", () => {
+  expect(hasSpotifyCallbackQuery("?code=test-code&state=test-state")).toBe(true);
+  expect(hasSpotifyCallbackQuery("?error=access_denied")).toBe(true);
+  expect(hasSpotifyCallbackQuery("?range=all")).toBe(false);
+  expect(hasSpotifyCallbackQuery("")).toBe(false);
+});
 
 it("keeps regular sign-in read-only and requests private playlist scope only on opt-in", async () => {
   const normal = new URL(await createLoginUrl("https://example.com"));

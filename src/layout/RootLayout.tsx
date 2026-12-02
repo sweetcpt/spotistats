@@ -7,7 +7,7 @@ import { AppError } from "~/components/AppError";
 import { ExportProgress } from "~/components/ExportProgress";
 import { ProfileSkeleton } from "~/components/ProfileSkeleton";
 import { Seo } from "~/components/Seo";
-import { hasSpotifyCallbackResult, logout } from "~/client/auth";
+import { hasSpotifyCallbackQuery, hasSpotifyCallbackResult, loginError, logout } from "~/client/auth";
 import { discoveryEnabled } from "~/client/features";
 import { authReady, authStore } from "~/client/storage";
 import { isContentPath, isPublicPath, titleForPath } from "~/lib/seo";
@@ -158,7 +158,12 @@ export function RootLayout(props: {
             when={authStore().status === "authenticated"}
             fallback={
               <Show
-                when={import.meta.env.VITE_PUBLIC_STATS !== "false" && location.pathname === "/" && (typeof window === "undefined" || !hasSpotifyCallbackResult())}
+                when={
+                  import.meta.env.VITE_PUBLIC_STATS !== "false" &&
+                  location.pathname === "/" &&
+                  !hasSpotifyCallbackQuery(location.search) &&
+                  !loginError()
+                }
                 fallback={<LoginPage />}
               >
                 <PublicStatsPage />

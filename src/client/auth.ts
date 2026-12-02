@@ -104,6 +104,12 @@ export async function createLoginUrl(origin: string, playlistWrite = false) {
   return `https://accounts.spotify.com/authorize?${params.toString()}`;
 }
 
+/** The same URL-only test can run during SSR and browser hydration. */
+export function hasSpotifyCallbackQuery(search: string): boolean {
+  const params = new URLSearchParams(search);
+  return params.has("code") || params.has("error");
+}
+
 export function hasSpotifyCallbackResult() {
   const params = new URLSearchParams(window.location.search);
 
