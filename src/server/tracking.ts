@@ -20,6 +20,7 @@ import {
   type SpotifyToken,
 } from "./spotify";
 import { nextWatermark } from "./watermark";
+import { decryptRefreshToken, encryptRefreshToken } from "./token-crypto";
 
 /**
  * All persistence and sync logic for listening stats.
@@ -34,6 +35,9 @@ const databaseError = (message: string) => (cause: { readonly message: string })
 
 const queueError = (message: string) => (cause: unknown) =>
   new UpstreamError({ service: "queue", message: `${message}: ${String(cause)}`, status: null });
+
+const encryptionFailure = () =>
+  new UpstreamError({ service: "encryption", message: "Spotify token encryption failed", status: null });
 
 const listenId = (spotifyUserId: string, trackId: string, playedAtMs: number) =>
   `${spotifyUserId}:${trackId}:${playedAtMs}`;
@@ -73,10 +77,13 @@ export class SyncQueue extends Context.Service<
   Queue<SyncQueueMessage>
 >()("spotistats/SyncQueue") {}
 
+export class TokenEncryptionKey extends Context.Service<TokenEncryptionKey, string>()("spotistats/TokenEncryptionKey") {}
+
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient;
   const spotify = yield* Spotify;
   const queue = yield* SyncQueue;
+  const tokenKey = yield* TokenEncryptionKey;
 
   const status = (spotifyUserId: string) =>
     Effect.gen(function* () {
@@ -142,6 +149,10 @@ const make = Effect.gen(function* () {
         });
       }
 
+      const encrypted = yield* Effect.tryPromise({
+        try: () => encryptRefreshToken(profile.id, token.refresh_token!, tokenKey),
+        catch: encryptionFailure,
+      });
       const now = Date.now();
       yield* sql`
         INSERT INTO spotify_tracking_users
@@ -159,7 +170,7 @@ const make = Effect.gen(function* () {
 
       yield* sql`
         INSERT INTO spotify_tokens (spotify_user_id, refresh_token, scope, updated_at)
-        VALUES (${profile.id}, ${token.refresh_token}, ${token.scope}, ${now})
+        VALUES (${profile.id}, ${encrypted}, ${token.scope}, ${now})
         ON CONFLICT(spotify_user_id) DO UPDATE SET
           refresh_token = excluded.refresh_token,
           scope = excluded.scope,
@@ -325,12 +336,20 @@ const make = Effect.gen(function* () {
         });
       }
 
-      const token = yield* spotify.refreshToken(row.refreshToken);
+      const stored = yield* Effect.tryPromise({
+        try: () => decryptRefreshToken(spotifyUserId, row.refreshToken, tokenKey),
+        catch: encryptionFailure,
+      });
+      const token = yield* spotify.refreshToken(stored.token);
 
-      if (token.refresh_token) {
+      if (token.refresh_token || !stored.encrypted) {
+        const encrypted = yield* Effect.tryPromise({
+          try: () => encryptRefreshToken(spotifyUserId, token.refresh_token ?? stored.token, tokenKey),
+          catch: encryptionFailure,
+        });
         yield* sql`
           UPDATE spotify_tokens
-          SET refresh_token = ${token.refresh_token}, scope = ${token.scope}, updated_at = ${Date.now()}
+          SET refresh_token = ${encrypted}, scope = ${token.scope}, updated_at = ${Date.now()}
           WHERE spotify_user_id = ${spotifyUserId}
         `.pipe(Effect.mapError(databaseError("Failed to persist refreshed token")));
       }
@@ -490,7 +509,8 @@ export class Tracking extends Context.Service<Tracking, TrackingService>()(
   static readonly layer = Layer.effect(this, this.make);
 }
 
-export const TrackingLive = (queue: Queue<SyncQueueMessage>) =>
+export const TrackingLive = (queue: Queue<SyncQueueMessage>, tokenKey: string) =>
   Tracking.layer.pipe(
     Layer.provide(Layer.succeed(SyncQueue, queue)),
+    Layer.provide(Layer.succeed(TokenEncryptionKey, tokenKey)),
   );

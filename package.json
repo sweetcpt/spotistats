@@ -17,8 +17,8 @@
     "lint:fix": "effect-tsgo oxlint --fix",
     "test": "vitest run",
     "cf-typegen": "cf workers types",
-    "db:migrate:local": "cf d1 migrations apply 7529dabd-7b6d-42f6-ac94-ddc3db1332ab --local --persist-to .cloudflare/state",
-    "db:migrate:remote": "cf d1 migrations apply 7529dabd-7b6d-42f6-ac94-ddc3db1332ab"
+    "db:migrate:local": "cf d1 migrations apply b2291daf-9276-40a5-8b70-c966e0f4c71a --local --persist-to .cloudflare/state",
+    "db:migrate:remote": "cf d1 migrations apply b2291daf-9276-40a5-8b70-c966e0f4c71a"
   },
   "dependencies": {
     "@effect/sql-d1": "^4.1.5",

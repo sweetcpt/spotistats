@@ -65,7 +65,7 @@ const currentToken = () => {
   const store = authStore();
 
   if (store.status !== "authenticated") {
-    throw new Error("Sign in to Spotify first.");
+    throw new Error("请先登录 Spotify。");
   }
 
   return store.accessToken;
@@ -129,7 +129,7 @@ async function unstoredRecommendations(
 
     if (flags.length !== batch.length) {
       throw new Error(
-        "Spotify returned an incomplete library check. Please try again.",
+        "Spotify 返回的收藏检查结果不完整，请重试。",
       );
     }
 
@@ -153,7 +153,7 @@ async function unstoredRecommendations(
       candidate(
         track,
         "new",
-        "Spotify recommendation based on your favourites; absent from your tracked history and liked songs.",
+        "根据你的收藏生成的 Spotify 推荐；未出现在已记录的播放记录和喜欢的歌曲中。",
       ),
     );
 }
@@ -176,7 +176,7 @@ async function rediscoveredTracks(
 
   if (features && features.length !== history.rediscovery.length) {
     throw new Error(
-      "Spotify returned incomplete audio features. Please try again.",
+      "Spotify 返回的音频特征不完整，请重试。",
     );
   }
 
@@ -195,7 +195,7 @@ async function rediscoveredTracks(
     );
 
     if (catalog.tracks.length !== batch.length) {
-      throw new Error("Spotify returned an incomplete track lookup. Please try again.");
+      throw new Error("Spotify 返回的曲目信息不完整，请重试。");
     }
 
     return catalog;
@@ -242,7 +242,7 @@ export async function generateDiscovery(
   if (mode !== "rediscover") {
     if (seeds.length === 0) {
       throw new Error(
-        "Spotify has no top tracks to seed discovery yet. Listen to some music and try again.",
+        "Spotify 还没有可用于生成推荐的热门曲目，先听几首歌再试。",
       );
     }
   }
@@ -254,7 +254,7 @@ export async function generateDiscovery(
     mode === "new" ? [] : await rediscoveredTracks(history, mood);
 
   if (currentToken() !== token) {
-    throw new Error("Your Spotify session changed. Generate a new selection.");
+    throw new Error("你的 Spotify 会话已变化，请重新生成推荐。");
   }
 
   return {
@@ -305,21 +305,21 @@ export async function saveDiscoveryPlaylist(
 
   if (currentToken() !== token) {
     throw new Error(
-      "Your Spotify session changed. Reopen discovery before retrying.",
+      "你的 Spotify 会话已变化，请重新打开「发现」后再试。",
     );
   }
 
   if (profile.id !== draft.ownerId) {
     throw new Error(
-      "This selection belongs to a different Spotify account. Generate a new one.",
+      "这批推荐属于另一个 Spotify 账号，请重新生成。",
     );
   }
 
-  if (!draft.tracks.length) throw new Error("Select at least one track.");
+  if (!draft.tracks.length) throw new Error("请至少选择一首曲目。");
 
   if (draft.stage === "creating") {
     throw new Error(
-      "Spotify may have created the playlist, but its response was lost. Check your Spotify playlists before starting over.",
+      "Spotify 可能已经创建了播放列表，但响应丢失了。重新开始之前，请先到 Spotify 里确认。",
     );
   }
 
@@ -338,12 +338,12 @@ export async function saveDiscoveryPlaylist(
     // Never retry this POST: Spotify may have created it even if the response
     // was lost.
     const playlist = await runSpotify(
-      createPrivatePlaylist(draft.name.trim() || "Spotistats discovery"),
+      createPrivatePlaylist(draft.name.trim() || "Spotistats 发现"),
     );
 
     if (currentToken() !== token) {
       throw new Error(
-        "Your Spotify session changed. Check Spotify for the playlist before starting over.",
+        "你的 Spotify 会话已变化，重新开始之前请先到 Spotify 里确认播放列表。",
       );
     }
 
@@ -355,7 +355,7 @@ export async function saveDiscoveryPlaylist(
 
   if (currentToken() !== token) {
     throw new Error(
-      "Your Spotify session changed. Reopen discovery before retrying.",
+      "你的 Spotify 会话已变化，请重新打开「发现」后再试。",
     );
   }
 
@@ -374,7 +374,7 @@ export async function saveDiscoveryPlaylist(
 
   if (currentToken() !== token) {
     throw new Error(
-      "Your Spotify session changed. Check Spotify for the saved playlist.",
+      "你的 Spotify 会话已变化，请到 Spotify 里确认已保存的播放列表。",
     );
   }
 
@@ -385,7 +385,7 @@ export function discoveryError(cause: unknown) {
   const message = cause instanceof Error ? cause.message : String(cause);
 
   if (message.includes("403") || message.includes("404")) {
-    return "Spotify denied this operation. Recommendations and audio features are restricted for some apps. If saving, reconnect with playlist permission. No substitute results were generated.";
+    return "Spotify 拒绝了此操作。部分应用的推荐与音频特征接口受限。若是保存操作，请重新以播放列表权限授权。系统不会生成替代结果。";
   }
 
   // A rate limit and an unreachable Spotify get the shared copy, which tells

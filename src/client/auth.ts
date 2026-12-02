@@ -157,7 +157,7 @@ function reportSpotifyDenial(spotifyError: string): true {
 /** Rejects a callback whose state does not belong to this sign-in attempt. */
 function reportStateMismatch(): false {
   capture("login_failed", { reason: "state_mismatch" });
-  setLoginError("Your sign-in session expired. Please try again.");
+  setLoginError("登录会话已过期，请重试。");
   setAuthStore({ status: "empty" });
   cleanCallbackUrl();
 
@@ -205,7 +205,7 @@ export async function consumeSpotifyCallback(
   if (!response.ok) {
     return reportLoginFailure(
       "rejected",
-      "Spotify rejected the sign-in. Please try again.",
+      "Spotify 拒绝了本次登录，请重试。",
       await response.json().catch(() => ({ status: response.status })),
     );
   }
@@ -219,7 +219,7 @@ export async function consumeSpotifyCallback(
   } catch (error) {
     return reportLoginFailure(
       "invalid_response",
-      "Spotify returned an unexpected sign-in response. Please try again.",
+      "Spotify 返回了异常的登录响应，请重试。",
       error,
     );
   }

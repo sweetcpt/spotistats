@@ -257,6 +257,19 @@ export const AccountGroup = HttpApiGroup.make("account").add(
   }),
 );
 
-export const Api = HttpApi.make("spotistats").add(AccountGroup);
+export const PublicGroup = HttpApiGroup.make("public").add(
+  HttpApiEndpoint.get("insights", "/api/public/stats/insights", {
+    query: {
+      tzOffset: Schema.optional(Schema.FiniteFromString),
+      range: Schema.optional(InsightsRange),
+      fromMs: Schema.optional(Schema.FiniteFromString),
+      toMs: Schema.optional(Schema.FiniteFromString),
+    },
+    success: ListeningInsights,
+    error: trackingErrors,
+  }),
+);
+
+export const Api = HttpApi.make("spotistats").add(AccountGroup).add(PublicGroup);
 
 export type Api = typeof Api;

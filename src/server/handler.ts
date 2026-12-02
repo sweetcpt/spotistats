@@ -5,7 +5,7 @@ import { HttpApiBuilder } from "effect/http-api";
 
 import { Api } from "~/api";
 
-import { AccountGroupLive } from "./api";
+import { AccountGroupLive, PublicGroupLive } from "./api";
 import { DatabaseLive } from "./db";
 import { SpotifyLive } from "./spotify";
 import { TrackingLive } from "./tracking";
@@ -32,11 +32,12 @@ const PlatformLive = Layer.merge(
 
 export const ServicesLive = Layer.mergeAll(
   PlatformLive,
-  TrackingLive(env.SPOTIFY_SYNC_QUEUE).pipe(Layer.provide(PlatformLive)),
+  TrackingLive(env.SPOTIFY_SYNC_QUEUE, env.SPOTIFY_TOKEN_ENCRYPTION_KEY).pipe(Layer.provide(PlatformLive)),
 );
 
 const AppLive = HttpApiBuilder.layer(Api).pipe(
   Layer.provideMerge(AccountGroupLive),
+  Layer.provideMerge(PublicGroupLive),
   Layer.provideMerge(ServicesLive),
   Layer.provideMerge(HttpServer.layerServices),
 );

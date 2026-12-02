@@ -134,7 +134,7 @@ const drainQueue = (() => {
         if (!playlist) {
           patchExportJob(id, {
             status: "error",
-            error: "This playlist is no longer available.",
+            error: "该播放列表已不可用。",
           });
           continue;
         }

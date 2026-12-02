@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { SqlClient } from "effect/sql/SqlClient";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
-import { Api } from "~/api";
+import { Api, UpstreamError } from "~/api";
 import type { RefreshResult } from "~/api";
 
 import { Spotify, type SpotifyProfile } from "./spotify";
@@ -105,4 +105,33 @@ export const AccountGroupLive = HttpApiBuilder.group(Api, "account", (handlers) 
         Effect.andThen(tracking.deleteData(user.id), tracking.status(user.id)),
       ),
     ),
+);
+
+/** Same read-only statistics endpoint as the personal deployment. */
+export const PublicGroupLive = HttpApiBuilder.group(Api, "public", (handlers) =>
+  handlers.handle("insights", ({ query }) =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient;
+      const rows = yield* sql<{ spotifyUserId: string }>`
+        SELECT spotify_user_id AS spotifyUserId
+        FROM spotify_tracking_users
+        WHERE enabled = 1
+        ORDER BY consented_at DESC
+        LIMIT 1
+      `.pipe(Effect.mapError(() => new UpstreamError({
+        service: "database", message: "读取统计账户失败", status: null,
+      })));
+      const id = rows[0]?.spotifyUserId;
+      if (!id) return yield* new UpstreamError({
+        service: "database", message: "尚未启用听歌统计", status: null,
+      });
+      const tracking = yield* Tracking;
+      return yield* tracking.insights(id, {
+        tzOffset: query.tzOffset ?? 0,
+        range: query.range ?? "all",
+        fromMs: query.fromMs ?? null,
+        toMs: query.toMs ?? null,
+      });
+    }),
+  ),
 );

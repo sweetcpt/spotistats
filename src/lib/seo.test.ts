@@ -29,20 +29,20 @@ describe("public route helpers", () => {
   });
 
   it("titles the policy pages distinctly", () => {
-    expect(titleForPath("/privacy")).toContain("Privacy");
-    expect(titleForPath("/security")).toContain("Security");
+    expect(titleForPath("/privacy")).toContain("隐私");
+    expect(titleForPath("/security")).toContain("安全");
     expect(titleForPath("/")).toBe(titleForPath("/login"));
   });
 });
 
 describe("canonical URL", () => {
   it("names the canonical host whatever host the browser is on", () => {
-    expect(canonicalUrl("/")).toBe("https://spotistats.otbeaumont.me/");
+    expect(canonicalUrl("/")).toBe("https://spotistats.kainan214.workers.dev/");
     expect(canonicalUrl("/account")).toBe(
-      "https://spotistats.otbeaumont.me/account",
+      "https://spotistats.kainan214.workers.dev/account",
     );
     expect(canonicalUrl("/login", "?start=1")).toBe(
-      "https://spotistats.otbeaumont.me/login?start=1",
+      "https://spotistats.kainan214.workers.dev/login?start=1",
     );
   });
 });

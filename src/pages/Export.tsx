@@ -103,7 +103,7 @@ function PlaylistRow(props: {
         type="button"
         role="checkbox"
         aria-checked={props.selected ? "true" : "false"}
-        aria-label={`Select ${props.playlist.name}`}
+        aria-label={`选择 ${props.playlist.name}`}
         onClick={props.onToggle}
         class={`h-6 w-6 shrink-0 border-[3px] border-current text-center text-xs font-black leading-none ${
           props.selected ? "bg-[#1DB954] text-[#0a0a0a]" : ""
@@ -152,12 +152,12 @@ function PlaylistRow(props: {
       <div class="flex shrink-0 gap-2">
         {props.playlist.collaborative && (
           <span class="text-xs uppercase tracking-widest font-bold text-[#5c5c5c]">
-            Collab
+            协作
           </span>
         )}
         {!props.playlist.public && !props.playlist.collaborative && (
           <span class="text-xs uppercase tracking-widest font-bold text-[#5c5c5c]">
-            Private
+            私密
           </span>
         )}
         <span class="text-xs uppercase tracking-widest font-bold text-[#1DB954]">
@@ -178,7 +178,7 @@ function ExportHeader(props: {
 }) {
   return (
     <PageHeader
-      title="Export Data"
+      title="导出数据"
       actions={
         <>
           <Show when={props.selectedCount > 0}>
@@ -187,7 +187,7 @@ function ExportHeader(props: {
               disabled={props.backingUp}
               class="font-black text-xs uppercase px-4 py-2 tracking-wide transition border-[3px] border-[#0a0a0a] bg-[#1DB954] hover:bg-[#0a0a0a] hover:text-[#1DB954] disabled:opacity-50"
             >
-              Export selected ({props.selectedCount})
+              导出所选 ({props.selectedCount})
             </button>
           </Show>
           <button
@@ -195,18 +195,18 @@ function ExportHeader(props: {
             disabled={props.backupDisabled}
             class="font-black text-xs uppercase px-4 py-2 tracking-wide transition border-[3px] border-[#0a0a0a] hover:bg-[#0a0a0a] hover:text-[#f0ede8] disabled:opacity-50"
           >
-            Backup All <span class="ml-2 text-[0.6rem] opacity-50">B</span> →
+            全部备份 <span class="ml-2 text-[0.6rem] opacity-50">B</span> →
           </button>
         </>
       }
       hints={
         <>
-          <span>J/↓ Next</span>
-          <span>K/↑ Previous</span>
-          <span>Enter Export</span>
-          <span>Space Select</span>
-          <span>E Export Selected</span>
-          <span>B Backup All</span>
+          <span>J/↓ 下一项</span>
+          <span>K/↑ 上一项</span>
+          <span>Enter 导出</span>
+          <span>Space 选择</span>
+          <span>E 导出所选</span>
+          <span>B 全部备份</span>
         </>
       }
     />
@@ -223,7 +223,7 @@ function ExportNotices(props: {
     <>
       <Show when={props.backingUp}>
         <progress
-          aria-label="Backup progress"
+          aria-label="备份进度"
           class="mb-6 h-4 w-full border-[3px] border-[#0a0a0a] accent-[#1DB954]"
           value={props.progress}
           max="1"
@@ -232,7 +232,7 @@ function ExportNotices(props: {
       <Show when={props.error}>
         {(error) => (
           <p class="mb-6 border-4 border-red-800 p-4 text-sm text-red-700">
-            Export failed: {error()}
+            导出失败： {error()}
           </p>
         )}
       </Show>
@@ -380,7 +380,7 @@ export default function ExportPage() {
         progress={backupProgress()}
         error={exportError()}
       />
-      <Loading fallback={<p class="text-sm uppercase tracking-widest text-[#5c5c5c]">LOADING_</p>}>
+      <Loading fallback={<p class="text-sm uppercase tracking-widest text-[#5c5c5c]">加载中_</p>}>
         <For each={playlistItems()}>
           {(playlist, index) => (
             <PlaylistRow

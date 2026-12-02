@@ -183,7 +183,7 @@ describe("private playlist writes", () => {
     });
 
     vi.stubGlobal("fetch", fetch);
-    await expect(saveDiscoveryPlaylist(draft(), () => {})).rejects.toThrow("session changed");
+    await expect(saveDiscoveryPlaylist(draft(), () => {})).rejects.toThrow("会话已变化");
     expect(authStore()).toMatchObject({ accessToken: "Bearer other" });
     expect(fetch).toHaveBeenCalledTimes(1);
   });

@@ -105,7 +105,7 @@ export class SpotifyRequestError extends Schema.TaggedError<SpotifyRequestError,
 
 /** What the page says when the browser could not reach Spotify. */
 export const unreachableMessage =
-  "Could not reach Spotify. Check your connection and try again.";
+  "无法连接 Spotify，请检查网络后重试。";
 
 /** What the page says when Spotify is limiting this account's requests. */
 const rateLimitedMessage =
@@ -474,7 +474,7 @@ const request = <S extends Schema.ConstraintDecoder<unknown>>(
       try: () => jsonBody(response),
       catch: (cause) =>
         new SpotifyApiError(response.status, {
-          error: "Spotify response body could not be read",
+          error: "无法读取 Spotify 响应内容",
           detail: String(cause),
         }),
     });
@@ -662,7 +662,7 @@ export type CreatedPlaylist = typeof CreatedPlaylist.Type;
 
 export const createPrivatePlaylist = (name: string) =>
   request(CreatedPlaylist, "https://api.spotify.com/v1/me/playlists", {
-    method: "POST", body: { name, public: false, collaborative: false, description: "Selected with Spotistats. Music supplied by Spotify." },
+    method: "POST", body: { name, public: false, collaborative: false, description: "由 Spotistats 精选，音乐由 Spotify 提供。" },
   });
 
 /** Replace only the new playlist we just created, so an explicit retry cannot append duplicates. */

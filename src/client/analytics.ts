@@ -28,7 +28,7 @@ const loadPostHogClient = (() => {
 
   return (): Promise<PostHogClient> => {
     client ??= import("posthog-js").then(({ default: posthog }) => {
-      posthog.init("phc_qSpwCaUTRLVqXQYGL8zE5RMfm98NUQFiFJdMYymxLSWh", {
+      posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
         api_host: "/ph_ed90f8",
         ui_host: "https://us.posthog.com",
         defaults: "2025-05-24",
@@ -285,7 +285,7 @@ export function shouldDropEvent(event: CaptureResult): boolean {
  * racing it.
  */
 function analytics(): Promise<PostHogClient> | undefined {
-  if (typeof window === "undefined" || import.meta.env.DEV) return undefined;
+  if (typeof window === "undefined" || import.meta.env.DEV || !import.meta.env.VITE_POSTHOG_KEY) return undefined;
 
   return loadPostHogClient();
 }

@@ -103,7 +103,7 @@ const run = <A, E>(
           return yield* query(tracking);
         }).pipe(
           Effect.provide(
-            TrackingLive(queue).pipe(Layer.provide(Layer.mock(Spotify, spotify))),
+            TrackingLive(queue, Buffer.alloc(32).toString("base64")).pipe(Layer.provide(Layer.mock(Spotify, spotify))),
           ),
           Effect.provideService(SqlClient, sql),
         );
